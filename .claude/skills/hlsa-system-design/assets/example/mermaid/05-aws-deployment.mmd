@@ -1,0 +1,18 @@
+%% View: AWS deployment
+%% Covers: NFR-006
+flowchart TB
+  subgraph aws["AWS Cloud"]
+    subgraph region["Region"]
+      s3_in["Input bucket<br/>S3"]
+      bedrock["Claude on Bedrock"]
+      secrets["Secrets<br/>Secrets Manager"]
+      subgraph vpc["VPC"]
+        subgraph priv["Private subnet"]
+          worker["Worker<br/>ECS Fargate"]
+        end
+      end
+    end
+  end
+  s3_in -->|"S3 event"| worker
+  worker -->|"InvokeModel"| bedrock
+  worker -->|"config"| secrets

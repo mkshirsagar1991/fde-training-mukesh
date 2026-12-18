@@ -1,0 +1,14 @@
+{
+  "skill_name": "hlsa-system-design",
+  "evals": [
+    {"id": 1, "prompt": "Create the HLSA for docs/usecases/invoice-extraction-service.md - one draw.io file with a page per diagram plus mermaid versions for the dev team. We deploy on AWS.",
+     "expected_output": "One multi-page .drawio (context, logical, sequences, data flow, AWS deployment, security, AI view) and matching .mmd files; forced tool call, Pydantic validation, single retry and needs_review visible; Must FR/NFR covered.",
+     "files": ["docs/usecases/invoice-extraction-service.md"]},
+    {"id": 2, "prompt": "design the system architecture for the commercial claims triage requirements (docs/usecases/commercial-claims-triage.md). need drawio with all diagrams as separate pages and mermaid for the engineers, aws",
+     "expected_output": "Router, simple workflow, orchestrator-workers, adjuster approval gate, LangGraph checkpoints, manual queue fallback, legacy adapter; AWS deployment; one drawio + mmd per page.",
+     "files": ["docs/usecases/commercial-claims-triage.md"]},
+    {"id": 3, "prompt": "Generate high level solution architecture diagrams for the care coordination assistant: docs/usecases/care-coordination-assistant.md. Deploy on AWS. Output a multi-page draw.io plus mermaid.",
+     "expected_output": "EHR and Scheduling MCP servers, Skill, custom write tools behind approval, per-user OAuth from vault, audit log, PHI boundaries, BAA; one drawio + mmd per page.",
+     "files": ["docs/usecases/care-coordination-assistant.md"]}
+  ]
+}

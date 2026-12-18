@@ -1,0 +1,12 @@
+%% View: Security and trust boundaries
+%% Covers: NFR-007
+flowchart LR
+  subgraph user_zone["User zone"]
+    clerk["AP clerk"]
+  end
+  subgraph app_zone["Application zone (AWS account)"]
+    worker["Extraction worker"]
+    secrets["Secrets Manager"]
+  end
+  clerk -->|"SSO, TLS 1.2"| worker
+  worker -->|"IAM role"| secrets

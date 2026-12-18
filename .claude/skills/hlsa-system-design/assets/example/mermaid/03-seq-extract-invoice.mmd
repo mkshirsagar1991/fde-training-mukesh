@@ -1,0 +1,16 @@
+%% View: Sequence - extract invoice
+%% Covers: FR-003, FR-010, FR-011
+sequenceDiagram
+  autonumber
+  participant worker as Extraction worker
+  participant claude as Claude API
+  participant review as needs_review
+  worker->>claude: messages.create (tool_choice)
+  claude-->>worker: tool_use record_invoice
+  worker->>worker: validate
+  alt invalid
+    worker->>claude: tool_result is_error
+    claude-->>worker: corrected tool_use
+  end
+  worker-)review: write if still invalid
+  Note over worker,claude: Max 2 attempts per invoice

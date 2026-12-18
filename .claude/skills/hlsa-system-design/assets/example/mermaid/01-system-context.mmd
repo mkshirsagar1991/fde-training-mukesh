@@ -1,0 +1,7 @@
+%% View: System context
+%% Source: docs/usecases/invoice-extraction-service.md
+%% Covers: FR-001, FR-011, FR-016
+flowchart LR
+  clerk["AP clerk"] -->|"drops invoices"| sys["Invoice Extraction Service"]
+  reviewer["AP reviewer"] -->|"works needs_review"| sys
+  sys -->|"forced tool call"| claude["Claude API"]

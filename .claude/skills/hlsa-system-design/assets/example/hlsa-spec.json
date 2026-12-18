@@ -1,0 +1,114 @@
+{
+  "title": "Invoice Extraction (example) - HLSA",
+  "source": "docs/usecases/invoice-extraction-service.md",
+  "pages": [
+    {
+      "id": "01-system-context", "name": "01 System Context",
+      "covers": ["FR-001", "FR-011", "FR-016"],
+      "notes": ["Example only: a reduced design used to demonstrate the spec format"],
+      "nodes": [
+        {"id": "clerk", "label": "AP clerk", "type": "person", "col": 0, "row": 0},
+        {"id": "reviewer", "label": "AP reviewer", "type": "person", "col": 0, "row": 1},
+        {"id": "sys", "label": "Invoice Extraction Service", "type": "system", "col": 2, "row": 0},
+        {"id": "claude", "label": "Claude API", "type": "llm", "col": 4, "row": 0}
+      ],
+      "edges": [
+        {"from": "clerk", "to": "sys", "label": "drops invoices"},
+        {"from": "reviewer", "to": "sys", "label": "works needs_review"},
+        {"from": "sys", "to": "claude", "label": "forced tool call"}
+      ]
+    },
+    {
+      "id": "02-logical-architecture", "name": "02 Logical Architecture",
+      "covers": ["FR-003", "FR-006", "FR-010", "FR-011", "FR-012", "FR-014"],
+      "notes": ["HA-1: one worker handles extract, validate and retry"],
+      "groups": [{"id": "pipeline", "label": "Extraction pipeline", "type": "zone"}],
+      "nodes": [
+        {"id": "inbox", "label": "Input folder", "type": "document", "col": 0, "row": 0},
+        {"id": "worker", "label": "Extraction worker", "type": "component", "tech": "Python, Pydantic", "col": 1, "row": 0, "group": "pipeline"},
+        {"id": "claude", "label": "Claude API", "type": "llm", "col": 3, "row": 0},
+        {"id": "extracted", "label": "extracted/", "type": "datastore", "col": 1, "row": 1, "group": "pipeline"},
+        {"id": "review", "label": "needs_review/", "type": "datastore", "col": 2, "row": 1, "group": "pipeline"}
+      ],
+      "edges": [
+        {"from": "inbox", "to": "worker", "label": "PDF / scan"},
+        {"from": "worker", "to": "claude", "label": "messages.create"},
+        {"from": "worker", "to": "extracted", "label": "valid JSON", "style": "data"},
+        {"from": "worker", "to": "review", "label": "2nd failure", "style": "async"}
+      ]
+    },
+    {
+      "id": "03-seq-extract-invoice", "name": "03 Seq: Extract invoice", "kind": "sequence",
+      "covers": ["FR-003", "FR-010", "FR-011"],
+      "participants": [
+        {"id": "worker", "label": "Extraction worker"},
+        {"id": "claude", "label": "Claude API", "type": "llm"},
+        {"id": "review", "label": "needs_review", "type": "datastore"}
+      ],
+      "messages": [
+        {"from": "worker", "to": "claude", "label": "messages.create (tool_choice)"},
+        {"from": "claude", "to": "worker", "label": "tool_use record_invoice", "kind": "reply"},
+        {"from": "worker", "to": "worker", "label": "validate"},
+        {"frame": "alt", "label": "invalid"},
+        {"from": "worker", "to": "claude", "label": "tool_result is_error"},
+        {"from": "claude", "to": "worker", "label": "corrected tool_use", "kind": "reply"},
+        {"end": true},
+        {"from": "worker", "to": "review", "label": "write if still invalid", "kind": "async"},
+        {"note": "Max 2 attempts per invoice", "over": ["worker", "claude"]}
+      ]
+    },
+    {
+      "id": "04-data-flow", "name": "04 Data Flow",
+      "covers": ["FR-012", "NFR-008"],
+      "nodes": [
+        {"id": "inbox", "label": "Invoice files", "type": "document", "col": 0, "row": 0},
+        {"id": "worker", "label": "Extraction worker", "type": "component", "col": 1, "row": 0},
+        {"id": "claude", "label": "Claude API", "type": "llm", "col": 2, "row": 0},
+        {"id": "extracted", "label": "extracted/", "type": "datastore", "col": 1, "row": 1}
+      ],
+      "edges": [
+        {"from": "inbox", "to": "worker", "label": "supplier data", "style": "sensitive"},
+        {"from": "worker", "to": "claude", "label": "invoice content", "style": "sensitive"},
+        {"from": "worker", "to": "extracted", "label": "invoice JSON", "style": "data"}
+      ]
+    },
+    {
+      "id": "05-aws-deployment", "name": "05 AWS Deployment",
+      "covers": ["NFR-006"],
+      "groups": [
+        {"id": "aws", "label": "AWS Cloud", "type": "aws_cloud"},
+        {"id": "region", "label": "Region", "type": "region", "parent": "aws"},
+        {"id": "vpc", "label": "VPC", "type": "vpc", "parent": "region"},
+        {"id": "priv", "label": "Private subnet", "type": "private_subnet", "parent": "vpc"}
+      ],
+      "nodes": [
+        {"id": "s3_in", "label": "Input bucket", "type": "aws:s3", "col": 1, "row": 0, "group": "region"},
+        {"id": "worker", "label": "Worker", "type": "aws:fargate", "col": 2, "row": 1, "group": "priv"},
+        {"id": "bedrock", "label": "Claude on Bedrock", "type": "aws:bedrock", "col": 3, "row": 0, "group": "region"},
+        {"id": "secrets", "label": "Secrets", "type": "aws:secrets_manager", "col": 1, "row": 2, "group": "region"}
+      ],
+      "edges": [
+        {"from": "s3_in", "to": "worker", "label": "S3 event"},
+        {"from": "worker", "to": "bedrock", "label": "InvokeModel"},
+        {"from": "worker", "to": "secrets", "label": "config"}
+      ]
+    },
+    {
+      "id": "06-security-trust-boundaries", "name": "06 Security & Trust Boundaries",
+      "covers": ["NFR-007"],
+      "groups": [
+        {"id": "user_zone", "label": "User zone", "type": "boundary"},
+        {"id": "app_zone", "label": "Application zone (AWS account)", "type": "boundary"}
+      ],
+      "nodes": [
+        {"id": "clerk", "label": "AP clerk", "type": "person", "col": 0, "row": 0, "group": "user_zone"},
+        {"id": "worker", "label": "Extraction worker", "type": "component", "col": 2, "row": 0, "group": "app_zone"},
+        {"id": "secrets", "label": "Secrets Manager", "type": "aws:secrets_manager", "col": 3, "row": 0, "group": "app_zone"}
+      ],
+      "edges": [
+        {"from": "clerk", "to": "worker", "label": "SSO, TLS 1.2", "style": "control"},
+        {"from": "worker", "to": "secrets", "label": "IAM role"}
+      ]
+    }
+  ]
+}

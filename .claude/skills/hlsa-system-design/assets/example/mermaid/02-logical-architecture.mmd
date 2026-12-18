@@ -1,0 +1,13 @@
+%% View: Logical architecture
+%% Covers: FR-003, FR-006, FR-010, FR-011, FR-012, FR-014
+%% Notes: HA-1 one worker handles extract, validate and retry
+flowchart LR
+  inbox["Input folder"] -->|"PDF / scan"| worker
+  subgraph pipeline["Extraction pipeline"]
+    worker["Extraction worker<br/>Python, Pydantic"]
+    extracted[("extracted/")]
+    review[("needs_review/")]
+  end
+  worker -->|"messages.create"| claude["Claude API"]
+  worker -->|"valid JSON"| extracted
+  worker -.->|"2nd failure"| review

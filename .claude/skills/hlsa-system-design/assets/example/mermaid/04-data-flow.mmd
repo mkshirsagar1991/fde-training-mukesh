@@ -1,0 +1,7 @@
+%% View: Data flow
+%% Covers: FR-012, NFR-008
+flowchart LR
+  inbox["Invoice files"] -->|"supplier data"| worker["Extraction worker"]
+  worker -->|"invoice content"| claude["Claude API"]
+  worker -->|"invoice JSON"| extracted[("extracted/")]
+  linkStyle 0,1 stroke:#B85450,stroke-width:2px

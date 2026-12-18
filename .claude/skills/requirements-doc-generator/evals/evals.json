@@ -1,0 +1,23 @@
+{
+  "skill_name": "requirements-doc-generator",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "we run 14 outpatient clinics and about 18% of appointments are no-shows. I want patients to get SMS + WhatsApp reminders 72h and 24h before the appointment, with reply options to confirm, cancel or reschedule. Cancelled slots should go to a waitlist automatically. Our scheduling system is Epic Cadence. Can you write up a proper requirements doc for this so I can take it to the steering committee?",
+      "expected_output": "BRD+FRD Markdown file with traceable BR/FR/NFR/US, Given/When/Then AC, healthcare privacy NFRs flagged, open questions for unknowns (consent, languages, SMS provider), saved to a file.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "Turn the kickoff notes at evals/files/expense-tool-meeting-notes.txt into a detailed requirements document for the expense approvals revamp. Finance Ops and IT both need to sign off on it.",
+      "expected_output": "BRD+FRD built from the file; captures limits, escalation, integrations (Navan, Workday, SAP S/4, Entra ID, ECB), phase-1 exclusions, and logs the retention 7 vs 10 years and SAP API vs file as open questions.",
+      "files": ["evals/files/expense-tool-meeting-notes.txt"]
+    },
+    {
+      "id": 3,
+      "prompt": "Need a requirements doc for epic CLM-200 (claims document upload). Our Atlassian MCP isn't hooked up in this environment so I exported the epic with its child stories and the Confluence solution notes page into evals/files/atlassian-export/. Use both.",
+      "expected_output": "BRD+FRD with each JIRA issue and the Confluence page as separate sources; FRs traced to CLM-201/202/203; conflicts (10 MB vs 25 MB, HEIC allowed or not) surfaced as open questions; Travel LoB out of scope; OCR vendor 24h deletion and WCAG 2.1 AA as NFRs.",
+      "files": ["evals/files/atlassian-export/CLM-200-epic.md", "evals/files/atlassian-export/confluence-claims-upload-spec.md"]
+    }
+  ]
+}

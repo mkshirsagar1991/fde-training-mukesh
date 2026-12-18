@@ -1,0 +1,16 @@
+Kickoff call - internal expense approvals revamp
+Attendees: Priya (Finance Ops lead), Marco (IT apps), Dana (HR systems), FDE team
+
+- today: employees email receipts to their manager, manager forwards to finance, finance keys into SAP. ~3,000 claims/month, avg 9 days to reimburse, lots of lost receipts
+- want: web + mobile submission, photo of receipt, auto-read amount/date/vendor (OCR), route to manager, then finance if over limit
+- limits: anything > 1000 EUR needs finance approval too; travel needs pre-approval reference number (trip ID from the travel system "Navan")
+- multi-currency, convert to EUR using daily ECB rate on expense date
+- manager can approve/reject/send back with comment. if manager doesn't act in 5 business days -> escalate to their manager
+- finance wants an export to SAP S/4 (Marco: probably an API, maybe a nightly file, TBD)
+- policy check: per-diem caps by country, alcohol not reimbursable, receipts required above 25 EUR
+- Dana: org hierarchy comes from Workday, nightly sync
+- audit: keep everything 10 years (Priya thinks 7? check with legal)
+- SSO via Entra ID, must work on phones
+- goal: reimburse within 3 days, cut finance keying effort by 80%
+- pilot with Sales (400 people) in Q2, rest of company later
+- not doing: corporate card reconciliation (separate project), mileage calc in phase 1
